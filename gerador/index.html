@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gerador de propostas · Visto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--bg-2:#131315;--bg-3:#1a1a1d;--line:#2a2a2f;--text:#f3f1ec;--muted:#9a978f;--accent:#d4ff3a;--ink:#0a0a0b;--hot:#ff5a1f;--ok:#7be38a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 "Inter Tight",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-family:"Anton";font-size:20px;letter-spacing:.04em;margin-right:auto}.brand span{color:var(--accent)}.brand small{font-family:"Inter Tight";font-size:13px;color:var(--muted);letter-spacing:0;margin-left:8px}
+.b{border:1px solid var(--line);background:var(--bg-2);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
+.b:hover{border-color:#44444b}
+.b.pri{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.b.sm{padding:5px 12px;min-height:32px;font-size:13px}
+.b:disabled{opacity:.5;cursor:default}
+select.b{appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;max-width:240px}
+.main{flex:1;display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:0}
+.form{overflow-y:auto;border-right:1px solid var(--line);padding:16px 16px 80px}
+.prev{position:relative;background:#050506;display:flex;flex-direction:column;min-height:0}
+.prev .pv-bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.prev .pv-bar .sp{margin-left:auto}
+.prev iframe{flex:1;width:100%;border:0;background:var(--bg);margin-inline:auto;transition:width .25s}
+.prev.mob iframe{width:390px;border-inline:1px solid var(--line)}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:14px 14px 16px;margin-bottom:14px;background:var(--bg-2)}
+legend{font-family:"Anton";font-size:17px;text-transform:uppercase;letter-spacing:.02em;padding:0 6px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+label:first-of-type{margin-top:2px}
+input[type=text],input[type=number],input[type=password],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;outline:none}
+input:focus,textarea:focus,select:focus-visible,.b:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row2{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
+.chk label{display:flex;align-items:center;gap:6px;margin:0;color:var(--text);font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.slug{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.slug span{flex:none;padding:9px 0 9px 11px;color:var(--muted);font-size:14px;white-space:nowrap}
+.slug input{flex:1;border:0!important;padding-left:1px!important}
+.plano{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--bg-3)}
+.plano.feat{border-color:var(--accent)}
+.plano-h{display:flex;align-items:center;gap:6px}
+.plano-h strong{font-family:"Anton";font-weight:400;font-size:16px;text-transform:uppercase;margin-right:auto}
+.ib{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg-2);cursor:pointer;font-size:14px}
+.ib:hover{border-color:#55555c}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.calc{font-size:13px;color:var(--accent);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--bg-3);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-size:14px;max-width:min(560px,92vw);z-index:9;display:none;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.toast.on{display:block}.toast.ok{border-color:var(--ok)}.toast.err{border-color:var(--hot)}
+.toast a{color:var(--accent);text-decoration:underline;word-break:break-all}
+.pub{border:1px solid var(--accent);border-radius:16px;padding:14px;margin-bottom:14px;display:none;background:color-mix(in srgb,var(--accent) 7%,var(--bg-2))}
+.pub.on{display:block}
+.pub a{color:var(--accent);word-break:break-all;font-weight:600}
+.pub .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:10;padding:16px}
+.modal.on{display:grid}
+.modal .box{background:var(--bg-2);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(520px,100%)}
+.modal h3{font-family:"Anton";font-weight:400;font-size:24px;text-transform:uppercase;margin-bottom:8px}
+.modal p{color:var(--muted);font-size:14px;margin-bottom:8px}
+.modal ol{color:var(--muted);font-size:14px;margin:8px 0 8px 20px}
+.modal a{color:var(--accent)}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.tabs{display:none}
+@media(max-width:860px){
+  body{height:auto;overflow:auto}
+  .main{grid-template-columns:1fr}
+  .form{border-right:0;overflow:visible;padding-bottom:16px}
+  .prev{height:85vh;border-top:1px solid var(--line)}
+  .prev.mob iframe{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand">VISTO<span>.</span>STUDIO<small>Gerador de propostas</small></div>
+  <select class="b" id="abrir" aria-label="Abrir proposta"><option value="">Abrir proposta…</option></select>
+  <button class="b" id="nova">Nova</button>
+  <button class="b" id="cfg">Conta GitHub</button>
+  <button class="b pri" id="publicar">Publicar</button>
+</div>
+
+<div class="main">
+  <form class="form" id="form" autocomplete="off" onsubmit="return false">
+    <div class="pub" id="pub">
+      <div style="font-size:13px;color:var(--muted)">Link da proposta</div>
+      <a id="pub-link" href="#" target="_blank" rel="noopener"></a>
+      <div class="hint" id="pub-hint">Pode levar até 1 minuto pra atualizar depois de publicar.</div>
+      <div class="acts"><button class="b sm pri" type="button" id="copiar">Copiar link</button><a class="b sm" id="abrir-link" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center">Abrir</a><button class="b sm" type="button" id="wa-envio">Mandar no WhatsApp</button></div>
+    </div>
+
+    <fieldset>
+      <legend>Cliente</legend>
+      <label for="cliente">Nome do cliente</label>
+      <input type="text" id="cliente" placeholder="Ex.: Academia FAM">
+      <label for="slug">Link</label>
+      <div class="slug"><span>…/propostas/</span><input type="text" id="slug" placeholder="academia-fam"></div>
+      <div class="hint">Gerado a partir do nome. Pode mudar. Se já existir, a proposta é atualizada.</div>
+      <label for="intro">Texto de abertura</label>
+      <textarea id="intro" rows="3"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pacotes</legend>
+      <div id="planos"></div>
+      <button class="b sm" type="button" id="add-plano" style="margin-top:10px">+ Adicionar pacote</button>
+      <div class="hint">Até 4 pacotes. O que tiver estrela fica em destaque, em verde.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Diária avulsa</legend>
+      <div class="chk"><label><input type="checkbox" id="d-ativa"> Mostrar diária na proposta</label></div>
+      <label for="d-preco">Valor (R$)</label>
+      <input type="number" id="d-preco" min="0" step="10">
+      <label for="d-desc">Descrição</label>
+      <textarea id="d-desc" rows="3"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Incluso e observações</legend>
+      <div class="chk"><label><input type="checkbox" id="limpeza"> Limpeza do perfil incluída</label></div>
+      <label for="inclusos">Incluso em todos os pacotes (um por linha)</label>
+      <textarea id="inclusos" rows="4"></textarea>
+      <label for="nota">Observação no rodapé dos pacotes</label>
+      <input type="text" id="nota">
+    </fieldset>
+
+    <fieldset>
+      <legend>Contato</legend>
+      <label for="whatsapp">WhatsApp (só números, com 55 + DDD)</label>
+      <input type="text" id="whatsapp" inputmode="numeric">
+      <label for="msgwa">Mensagem que já vem escrita no WhatsApp</label>
+      <input type="text" id="msgwa">
+      <label for="site">Site do portfólio</label>
+      <input type="text" id="site">
+      <label for="insta">Instagram</label>
+      <input type="text" id="insta">
+    </fieldset>
+  </form>
+
+  <div class="prev" id="prev">
+    <div class="pv-bar"><span>Prévia</span><span class="sp"></span>
+      <button class="b sm" type="button" id="v-desk">Computador</button><button class="b sm" type="button" id="v-mob">Celular</button></div>
+    <iframe id="frame" title="Prévia da proposta"></iframe>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="box">
+  <h3>Conta GitHub</h3>
+  <p>Pra publicar direto daqui, o gerador precisa de um token do GitHub. Ele fica salvo só neste navegador.</p>
+  <ol>
+    <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+    <li>Em Repository access, escolha <b>Only select repositories</b> e marque <b>propostas</b></li>
+    <li>Em Permissions, Repository permissions, deixe <b>Contents</b> como <b>Read and write</b></li>
+    <li>Gere o token, copie e cole aqui</li>
+  </ol>
+  <label for="token">Token</label>
+  <input type="password" id="token" placeholder="github_pat_…">
+  <div class="hint" id="tk-status"></div>
+  <div class="acts"><button class="b" type="button" id="tk-sair">Remover</button><button class="b" type="button" id="tk-fechar">Fechar</button><button class="b pri" type="button" id="tk-salvar">Salvar</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../assets/proposta.js"></script>
+<script>
+{
+const OWNER = "dans-silva", REPO = "propostas", BRANCH = "main";
+const BASE = `https://${OWNER}.github.io/${REPO}/`;
+const RESERVADO = ["assets", "gerador", "index.html", ".nojekyll", "readme.md"];
+const ASSETS_ABS = new URL("../assets/", location.href).href;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ls = { get(k){ try { return localStorage.getItem(k) } catch(e){ return null } }, set(k,v){ try { localStorage.setItem(k,v) } catch(e){} }, del(k){ try { localStorage.removeItem(k) } catch(e){} } };
+
+const NOVA = () => ({
+  cliente: "", slug: "",
+  intro: VistoProposta.PADRAO.intro,
+  whatsapp: VistoProposta.PADRAO.whatsapp, mensagemWhatsapp: VistoProposta.PADRAO.mensagemWhatsapp,
+  instagram: VistoProposta.PADRAO.instagram, site: VistoProposta.PADRAO.site,
+  planos: [
+    { nome: "Essencial", sub: "Pra começar a aparecer", preco: 700, visitas: 2, videos: 6, cards: 2, lugar: true, diasLivres: false, gestao: false, destaque: false, selo: "", extras: [] },
+    { nome: "Mensal", sub: "Presença constante", preco: 1100, visitas: 3, videos: 10, cards: 5, lugar: true, diasLivres: true, gestao: false, destaque: true, selo: "Melhor custo", extras: [] },
+    { nome: "Completo", sub: "A gente cuida de tudo", preco: 1550, visitas: 4, videos: 10, cards: 6, lugar: true, diasLivres: true, gestao: true, destaque: false, selo: "", extras: [] },
+  ],
+  diaria: { ativa: true, preco: 450, descricao: VistoProposta.PADRAO.diaria.descricao },
+  limpeza: true, inclusos: VistoProposta.PADRAO.inclusos.slice(), nota: "Valores mensais.",
+});
+
+let D = null, slugManual = false, carregada = null;
+try { D = JSON.parse(ls.get("visto-rascunho")) } catch(e){}
+if (!D || !Array.isArray(D.planos)) D = NOVA();
+
+const slugify = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+
+function toast(html, tipo, ms){
+  const t = $("toast"); t.innerHTML = html; t.className = "toast on " + (tipo || "");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast", ms || 4000);
+}
+
+/* ---------- formulário ---------- */
+function preencher(){
+  $("cliente").value = D.cliente || ""; $("slug").value = D.slug || ""; $("intro").value = D.intro || "";
+  $("d-ativa").checked = !!D.diaria?.ativa; $("d-preco").value = D.diaria?.preco ?? ""; $("d-desc").value = D.diaria?.descricao || "";
+  $("limpeza").checked = !!D.limpeza; $("inclusos").value = (D.inclusos || []).join("\n"); $("nota").value = D.nota || "";
+  $("whatsapp").value = D.whatsapp || ""; $("msgwa").value = D.mensagemWhatsapp || ""; $("site").value = D.site || ""; $("insta").value = D.instagram || "";
+  slugManual = !!D.slug && D.slug !== slugify(D.cliente || "");
+  desenharPlanos(); mostrarPub(carregada === D.slug && D.slug ? D.slug : null);
+}
+
+function desenharPlanos(){
+  $("planos").innerHTML = D.planos.map((p, i) => {
+    const t = (+p.videos || 0) + (+p.cards || 0);
+    return `<div class="plano ${p.destaque ? "feat" : ""}" data-i="${i}">
+      <div class="plano-h"><strong>${esc(p.nome || "Pacote " + (i + 1))}</strong>
+        <button class="ib" type="button" data-a="star" title="Destacar este pacote" aria-label="Destacar">${p.destaque ? "★" : "☆"}</button>
+        <button class="ib" type="button" data-a="up" title="Mover pra esquerda" aria-label="Mover pra esquerda" ${i ? "" : "disabled"}>←</button>
+        <button class="ib" type="button" data-a="dup" title="Duplicar" aria-label="Duplicar" ${D.planos.length >= 4 ? "disabled" : ""}>⧉</button>
+        <button class="ib" type="button" data-a="del" title="Remover" aria-label="Remover">✕</button></div>
+      <div class="row2"><div><label>Nome</label><input type="text" data-k="nome" value="${esc(p.nome)}"></div>
+        <div><label>Preço (R$/mês)</label><input type="number" data-k="preco" min="0" step="10" value="${esc(p.preco)}"></div></div>
+      <label>Frase curta</label><input type="text" data-k="sub" value="${esc(p.sub)}">
+      <div class="row"><div><label>Visitas</label><input type="number" data-k="visitas" min="0" value="${esc(p.visitas)}"></div>
+        <div><label>Vídeos</label><input type="number" data-k="videos" min="0" value="${esc(p.videos)}"></div>
+        <div><label>Cards</label><input type="number" data-k="cards" min="0" value="${esc(p.cards)}"></div></div>
+      <div class="chk">
+        <label><input type="checkbox" data-k="lugar" ${p.lugar ? "checked" : ""}> Escolhe o lugar</label>
+        <label><input type="checkbox" data-k="diasLivres" ${p.diasLivres ? "checked" : ""}> Dias livres</label>
+        <label><input type="checkbox" data-k="gestao" ${p.gestao ? "checked" : ""}> Gestão das redes</label></div>
+      ${p.destaque ? `<label>Selo do destaque</label><input type="text" data-k="selo" value="${esc(p.selo)}" placeholder="Ex.: Melhor custo">` : ""}
+      <label>Itens extras (um por linha)</label><textarea data-k="extras" rows="2">${esc((p.extras || []).join("\n"))}</textarea>
+      <div class="calc">${t} conteúdos${t && !p.gestao ? " · R$ " + Math.round((+p.preco || 0) / t).toLocaleString("pt-BR") + " cada" : p.gestao ? " + gestão" : ""}</div>
+    </div>`;
+  }).join("");
+  $("add-plano").disabled = D.planos.length >= 4;
+}
+
+$("planos").addEventListener("input", e => {
+  const box = e.target.closest(".plano"), k = e.target.dataset.k; if (!box || !k) return;
+  const p = D.planos[+box.dataset.i];
+  if (e.target.type === "checkbox") p[k] = e.target.checked;
+  else if (e.target.type === "number") p[k] = e.target.value === "" ? 0 : +e.target.value;
+  else if (k === "extras") p[k] = e.target.value.split("\n").map(s => s.trim()).filter(Boolean);
+  else p[k] = e.target.value;
+  if (k === "nome") box.querySelector("strong").textContent = p.nome || "Pacote " + (+box.dataset.i + 1);
+  if (["preco","videos","cards","gestao"].includes(k)) {
+    const t = (+p.videos || 0) + (+p.cards || 0);
+    box.querySelector(".calc").textContent = `${t} conteúdos${t && !p.gestao ? " · R$ " + Math.round((+p.preco || 0) / t).toLocaleString("pt-BR") + " cada" : p.gestao ? " + gestão" : ""}`;
+  }
+  mudou();
+});
+$("planos").addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const i = +b.closest(".plano").dataset.i, a = b.dataset.a;
+  if (a === "star") { const on = !D.planos[i].destaque; D.planos.forEach(p => p.destaque = false); D.planos[i].destaque = on; if (on && !D.planos[i].selo) D.planos[i].selo = "Melhor custo"; }
+  if (a === "up" && i) [D.planos[i - 1], D.planos[i]] = [D.planos[i], D.planos[i - 1]];
+  if (a === "dup" && D.planos.length < 4) { const c = JSON.parse(JSON.stringify(D.planos[i])); c.destaque = false; c.nome += " 2"; D.planos.splice(i + 1, 0, c); }
+  if (a === "del") D.planos.splice(i, 1);
+  desenharPlanos(); mudou();
+});
+$("add-plano").onclick = () => {
+  if (D.planos.length >= 4) return;
+  D.planos.push({ nome: "Novo pacote", sub: "", preco: 0, visitas: 1, videos: 3, cards: 0, lugar: true, diasLivres: false, gestao: false, destaque: false, selo: "", extras: [] });
+  desenharPlanos(); mudou();
+};
+
+const campos = {
+  cliente: v => { D.cliente = v; if (!slugManual) { D.slug = slugify(v); $("slug").value = D.slug; } },
+  slug: v => { D.slug = slugify(v); slugManual = !!v; },
+  intro: v => D.intro = v,
+  "d-ativa": (v, el) => D.diaria.ativa = el.checked,
+  "d-preco": v => D.diaria.preco = v === "" ? 0 : +v,
+  "d-desc": v => D.diaria.descricao = v,
+  limpeza: (v, el) => D.limpeza = el.checked,
+  inclusos: v => D.inclusos = v.split("\n").map(s => s.trim()).filter(Boolean),
+  nota: v => D.nota = v,
+  whatsapp: v => D.whatsapp = v.replace(/\D/g, ""),
+  msgwa: v => D.mensagemWhatsapp = v,
+  site: v => D.site = v.trim(),
+  insta: v => D.instagram = v.trim(),
+};
+Object.keys(campos).forEach(id => $(id).addEventListener("input", e => { campos[id](e.target.value, e.target); mudou(); }));
+$("slug").addEventListener("blur", () => $("slug").value = D.slug);
+
+/* ---------- prévia ---------- */
+let tPrev;
+function mudou(){
+  ls.set("visto-rascunho", JSON.stringify(D));
+  clearTimeout(tPrev); tPrev = setTimeout(previa, 180);
+}
+function previa(){
+  const f = $("frame"), y = f.contentWindow?.scrollY || 0;
+  const html = VistoProposta.pagina(limpo(), ASSETS_ABS).replace("<head>", "<head><style>.rv{opacity:1!important;transform:none!important}</style>");
+  f.onload = () => { try { f.contentWindow.scrollTo(0, y); f.contentDocument.querySelectorAll('a[href^="#"]').forEach(a => a.target = "_self"); } catch(e){} };
+  f.srcdoc = html;
+}
+$("v-desk").onclick = () => $("prev").classList.remove("mob");
+$("v-mob").onclick = () => $("prev").classList.add("mob");
+
+function limpo(){
+  const d = JSON.parse(JSON.stringify(D));
+  d.planos.forEach(p => { if (!p.destaque) delete p.selo; });
+  return d;
+}
+
+/* ---------- GitHub ---------- */
+const token = () => ls.get("visto-gh-token") || "";
+async function gh(path, opt = {}){
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  if (token()) h.Authorization = "Bearer " + token();
+  const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/${path}`, Object.assign({ headers: h, cache: "no-store" }, opt, { headers: Object.assign(h, opt.headers || {}) }));
+  if (!r.ok && r.status !== 404) { let m = ""; try { m = (await r.json()).message } catch(e){} throw new Error(r.status + (m ? " · " + m : "")); }
+  return r.status === 404 ? null : r.json();
+}
+const b64 = s => { const by = new TextEncoder().encode(s); let bin = ""; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); };
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
+
+async function listar(){
+  try {
+    const itens = await gh(`contents/?ref=${BRANCH}`) || [];
+    const pastas = itens.filter(x => x.type === "dir" && !RESERVADO.includes(x.name.toLowerCase())).map(x => x.name).sort();
+    $("abrir").innerHTML = `<option value="">Abrir proposta… (${pastas.length})</option>` + pastas.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  } catch(e) { $("abrir").innerHTML = `<option value="">Abrir proposta…</option>`; }
+}
+
+$("abrir").onchange = async e => {
+  const slug = e.target.value; if (!slug) return;
+  try {
+    const f = await gh(`contents/${encodeURIComponent(slug)}/index.html?ref=${BRANCH}`);
+    const d = f && VistoProposta.lerDados(unb64(f.content));
+    if (!d) throw new Error("não achei os dados dessa proposta");
+    D = Object.assign(NOVA(), d, { slug }); carregada = slug; preencher(); mudou();
+    toast(`Proposta <b>${esc(slug)}</b> aberta pra editar.`, "ok");
+  } catch(err) { toast("Não consegui abrir: " + esc(err.message), "err", 6000); }
+  e.target.value = "";
+};
+
+$("nova").onclick = () => { D = NOVA(); carregada = null; preencher(); mudou(); $("cliente").focus(); };
+
+$("publicar").onclick = async () => {
+  if (!token()) { abrirModal(); toast("Conecte a conta do GitHub pra publicar.", "err"); return; }
+  if (!D.cliente.trim()) { $("cliente").focus(); toast("Coloque o nome do cliente.", "err"); return; }
+  if (!D.slug || RESERVADO.includes(D.slug)) { $("slug").focus(); toast("Escolha outro link pra essa proposta.", "err"); return; }
+  if (!D.planos.length) { toast("Adicione pelo menos um pacote.", "err"); return; }
+  const btn = $("publicar"); btn.disabled = true; btn.textContent = "Publicando…";
+  try {
+    const caminho = `${D.slug}/index.html`;
+    const atual = await gh(`contents/${caminho}?ref=${BRANCH}`);
+    if (atual && carregada !== D.slug) {
+      if (!confirmarSobrescrever()) { btn.disabled = false; btn.textContent = "Publicar"; return; }
+    }
+    const body = { message: (atual ? "Atualiza" : "Nova") + " proposta: " + D.cliente, content: b64(VistoProposta.pagina(limpo(), "../assets/")), branch: BRANCH };
+    if (atual) body.sha = atual.sha;
+    await gh(`contents/${caminho}`, { method: "PUT", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } });
+    carregada = D.slug; mostrarPub(D.slug); listar();
+    toast(`Publicado. Link: <a href="${BASE + D.slug}/" target="_blank" rel="noopener">${BASE + D.slug}/</a>`, "ok", 7000);
+  } catch(err) {
+    toast("Não publicou: " + esc(err.message) + (/401|403/.test(err.message) ? ". Confira o token em Conta GitHub." : ""), "err", 8000);
+  }
+  btn.disabled = false; btn.textContent = "Publicar";
+};
+let jaAvisou = "";
+function confirmarSobrescrever(){
+  if (jaAvisou === D.slug) return true;
+  jaAvisou = D.slug;
+  toast(`Já existe uma proposta em <b>${esc(D.slug)}</b>. Clique em Publicar de novo pra substituir, ou mude o link.`, "err", 8000);
+  return false;
+}
+
+function mostrarPub(slug){
+  if (!slug) { $("pub").classList.remove("on"); return; }
+  const url = BASE + slug + "/";
+  $("pub-link").href = $("abrir-link").href = url; $("pub-link").textContent = url; $("pub").classList.add("on");
+}
+$("copiar").onclick = async () => {
+  try { await navigator.clipboard.writeText($("pub-link").href); toast("Link copiado.", "ok"); }
+  catch(e) { toast("Não deu pra copiar. Selecione o link e copie.", "err"); }
+};
+$("wa-envio").onclick = () => {
+  const txt = `Oi${D.cliente ? ", " + D.cliente : ""}! Segue a proposta da Visto Studio com os pacotes: ${$("pub-link").href}`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+};
+
+/* token */
+function abrirModal(){ $("token").value = ""; $("tk-status").textContent = token() ? "Já tem um token salvo neste navegador." : "Nenhum token salvo ainda."; $("modal").classList.add("on"); $("token").focus(); }
+$("cfg").onclick = abrirModal;
+$("tk-fechar").onclick = () => $("modal").classList.remove("on");
+$("modal").onclick = e => { if (e.target.id === "modal") $("modal").classList.remove("on"); };
+$("tk-sair").onclick = () => { ls.del("visto-gh-token"); $("tk-status").textContent = "Token removido deste navegador."; atualizarCfg(); };
+$("tk-salvar").onclick = async () => {
+  const v = $("token").value.trim(); if (!v) { $("tk-status").textContent = "Cole o token primeiro."; return; }
+  ls.set("visto-gh-token", v); $("tk-status").textContent = "Testando…";
+  try {
+    const r = await gh("");
+    if (r && r.permissions && (r.permissions.push || r.permissions.admin)) { $("tk-status").textContent = "Funcionando. Já pode publicar."; atualizarCfg(); setTimeout(() => $("modal").classList.remove("on"), 900); }
+    else { $("tk-status").textContent = "O token entrou, mas não tem permissão de escrita no repositório propostas."; }
+  } catch(e) { ls.del("visto-gh-token"); $("tk-status").textContent = "Token não funcionou: " + e.message; atualizarCfg(); }
+};
+function atualizarCfg(){ $("cfg").textContent = token() ? "GitHub conectado" : "Conta GitHub"; }
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("modal").classList.remove("on"); });
+
+preencher(); previa(); listar(); atualizarCfg();
+}
+</script>
+</body>
+</html>
