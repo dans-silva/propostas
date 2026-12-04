@@ -107,6 +107,15 @@ textarea{resize:vertical;min-height:64px}
     </fieldset>
 
     <fieldset>
+      <legend>Personalizado</legend>
+      <label for="diag">O que vimos no perfil (um por linha, no formato Título: texto)</label>
+      <textarea id="diag" rows="4" placeholder="Feed sem constância: os últimos posts têm semanas de diferença."></textarea>
+      <label for="ideias">Ideias de conteúdo (uma por linha)</label>
+      <textarea id="ideias" rows="4"></textarea>
+      <div class="hint">Deixe vazio pra não aparecer na proposta.</div>
+    </fieldset>
+
+    <fieldset>
       <legend>Pacotes</legend>
       <div id="planos"></div>
       <button class="b sm" type="button" id="add-plano" style="margin-top:10px">+ Adicionar pacote</button>
@@ -173,7 +182,7 @@ textarea{resize:vertical;min-height:64px}
 {
 const OWNER = "dans-silva", REPO = "propostas", BRANCH = "main";
 const BASE = `https://${OWNER}.github.io/${REPO}/`;
-const RESERVADO = ["assets", "gerador", "index.html", ".nojekyll", "readme.md"];
+const RESERVADO = ["assets", "gerador", "ferramentas", "index.html", ".nojekyll", "readme.md"];
 const ASSETS_ABS = new URL("../assets/", location.href).href;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -209,6 +218,7 @@ function preencher(){
   $("cliente").value = D.cliente || ""; $("slug").value = D.slug || ""; $("intro").value = D.intro || "";
   $("d-ativa").checked = !!D.diaria?.ativa; $("d-preco").value = D.diaria?.preco ?? ""; $("d-desc").value = D.diaria?.descricao || "";
   $("limpeza").checked = !!D.limpeza; $("inclusos").value = (D.inclusos || []).join("\n"); $("nota").value = D.nota || "";
+  $("diag").value = (D.diagnostico || []).map(x => x.titulo + ": " + x.texto).join("\n"); $("ideias").value = (D.ideias || []).join("\n");
   $("whatsapp").value = D.whatsapp || ""; $("msgwa").value = D.mensagemWhatsapp || ""; $("site").value = D.site || ""; $("insta").value = D.instagram || "";
   slugManual = !!D.slug && D.slug !== slugify(D.cliente || "");
   desenharPlanos(); mostrarPub(carregada === D.slug && D.slug ? D.slug : null);
@@ -280,6 +290,8 @@ const campos = {
   limpeza: (v, el) => D.limpeza = el.checked,
   inclusos: v => D.inclusos = v.split("\n").map(s => s.trim()).filter(Boolean),
   nota: v => D.nota = v,
+  diag: v => D.diagnostico = v.split("\n").map(s => s.trim()).filter(Boolean).map(l => { const k = l.indexOf(":"); return k > 0 ? { titulo: l.slice(0, k).trim(), texto: l.slice(k + 1).trim() } : { titulo: l, texto: "" }; }),
+  ideias: v => D.ideias = v.split("\n").map(s => s.trim()).filter(Boolean),
   whatsapp: v => D.whatsapp = v.replace(/\D/g, ""),
   msgwa: v => D.mensagemWhatsapp = v,
   site: v => D.site = v.trim(),

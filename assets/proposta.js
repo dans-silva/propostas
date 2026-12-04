@@ -104,7 +104,11 @@
   <p class="lead">${esc(d.intro)}</p>
   <div class="ctas"><a class="btn" href="#planos">Ver os pacotes</a><a class="btn ghost" href="${site}" target="_blank" rel="noopener">Ver nossos trabalhos</a></div>
 </div></div>
-<section id="planos"><div class="wrap"><div class="plans n${P.length}" style="--n:${Math.max(P.length, 1)}">${planos}</div></div></section>
+${(d.diagnostico || []).length ? `<section style="padding-top:8px"><div class="wrap rv"><h2 class="h2">${esc(d.tituloDiagnostico || "O que vimos no seu perfil")}</h2>
+  <div class="glos diag">${d.diagnostico.map(g => `<div><h3>${esc(g.titulo)}</h3><p>${esc(g.texto)}</p></div>`).join("")}</div></div></section>` : ""}
+${(d.ideias || []).length ? `<section style="padding-top:8px"><div class="wrap rv"><h2 class="h2">Ideias de conteúdo pra você</h2>
+  <ol class="ideias">${d.ideias.map(i => `<li>${esc(i)}</li>`).join("")}</ol></div></section>` : ""}
+<section id="planos">${(d.diagnostico || []).length || (d.ideias || []).length ? `<div class="wrap"><h2 class="h2 rv">Pacotes</h2></div>` : ""}<div class="wrap"><div class="plans n${P.length}" style="--n:${Math.max(P.length, 1)}">${planos}</div></div></section>
 ${d.diaria?.ativa ? `<section style="padding-top:8px"><div class="wrap rv"><div class="day">
   <div><h3>Diária avulsa</h3><p>${esc(d.diaria.descricao)}</p></div>
   <div class="price">${brl(d.diaria.preco)}<small>por diária</small></div></div></div></section>` : ""}
@@ -177,9 +181,9 @@ ${json}
     return m ? JSON.parse(m[1]) : null;
   }
 
-  window.VistoProposta = { render, pagina, lerDados, corpo, PADRAO };
+  (typeof window !== "undefined" ? window : globalThis).VistoProposta = { render, pagina, lerDados, corpo, PADRAO };
 
-  const el = document.getElementById("dados");
+  const el = typeof document !== "undefined" && document.getElementById("dados");
   if (el) {
     const go = () => render(JSON.parse(el.textContent));
     document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();

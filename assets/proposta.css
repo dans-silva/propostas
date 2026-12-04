@@ -74,6 +74,12 @@ section{padding:56px 0}
 .glos div{border:1px solid var(--line);border-radius:18px;padding:22px 24px;background:var(--bg-2)}
 .glos h3{font-size:18px;margin-bottom:4px}.glos p{color:var(--muted);font-size:15px}
 
+.diag div{border-left:3px solid var(--accent)}
+.ideias{list-style:none;counter-reset:i;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ideias li{counter-increment:i;border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 58px;position:relative;background:var(--bg-2);font-size:16px}
+.ideias li::before{content:counter(i);position:absolute;left:18px;top:13px;font-family:"Anton";font-size:26px;color:var(--accent);line-height:1}
+@media(max-width:700px){.ideias{grid-template-columns:1fr}}
+
 /* inclusos e passos */
 .incl{border:1px dashed var(--line);border-radius:18px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;font-size:15px}
 .incl b{width:100%;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
